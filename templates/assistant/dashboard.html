@@ -1,0 +1,203 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>StudyMate — Student Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'assistant/style.css' %}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <a class="brand" href="#home"><span class="brand-mark">S</span><span>Study<span class="brand-light">Mate</span><small>YOUR CAMPUS COMPANION</small></span></a>
+        <div class="side-label">WORKSPACE</div>
+        <nav class="side-nav" aria-label="Main navigation">
+            <a class="nav-link active" href="#home"><span>⌂</span> Overview</a>
+            <a class="nav-link" href="#assistant-tools"><span>✦</span> AI study tools</a>
+            <a class="nav-link" href="#assignments"><span>◷</span> Assignments <b>{{ assignment_count }}</b></a>
+            <a class="nav-link" href="#timetable"><span>▦</span> Timetable</a>
+            <a class="nav-link" href="#attendance"><span>◉</span> Attendance</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <div class="sidebar-tip"><span class="tip-icon">✧</span><strong>Small steps add up.</strong><p>A focused 25-minute session is a great place to start.</p></div>
+            <div class="profile"><div class="avatar">S</div><div><strong>Student workspace</strong><small>Personal dashboard</small></div></div>
+        </div>
+    </aside>
+
+    <main class="main-content" id="home">
+        <header class="topbar">
+            <div class="mobile-brand"><span class="brand-mark">S</span> StudyMate</div>
+            <div class="breadcrumb">Workspace <span>/</span> <strong>Overview</strong></div>
+            <div class="today-chip"><span class="status-dot"></span> Your study space <span class="chip-divider"></span> {{ today|date:"D, d M" }}</div>
+        </header>
+
+        {% if messages %}
+        <div class="messages" role="status">
+            {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+        </div>
+        {% endif %}
+
+        <section class="welcome-row">
+            <div><p class="eyebrow">YOUR PERSONAL ACADEMIC ASSISTANT</p><h1>Make today <span>count.</span></h1><p class="welcome-copy">A little structure goes a long way. What would you like to work on?</p></div>
+            <a class="primary-button" href="#assistant-tools"><span>✦</span> Ask your AI assistant</a>
+        </section>
+
+        <section class="stats-grid" aria-label="Study overview">
+            <article class="stat-card"><div class="stat-top"><span>Open assignments</span><span class="stat-icon peach">◷</span></div><strong>{{ assignment_count }}</strong><small>Keep your deadlines in sight</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Classes this week</span><span class="stat-icon blue">▦</span></div><strong>{{ class_count }}</strong><small>Scheduled timetable sessions</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Average attendance</span><span class="stat-icon green">◉</span></div><strong>{{ attendance_average }}<em>%</em></strong><small>Across tracked subjects</small></article>
+            <article class="stat-card focus-stat"><div class="stat-top"><span>Study tip</span><span class="stat-icon lavender">✧</span></div><strong class="focus-title">Recall, don't just reread</strong><small>Test what you remember after each topic.</small></article>
+        </section>
+
+        <section class="content-grid">
+            <article class="panel deadline-panel" id="assignments">
+                <div class="panel-heading"><div><p class="eyebrow">STAY ON TRACK</p><h2>Upcoming assignments</h2></div><a class="text-link" href="#manage-assignments">Manage all <span>→</span></a></div>
+                {% if upcoming_assignments %}
+                <div class="assignment-list">
+                    {% for assignment in upcoming_assignments %}
+                    <div class="assignment-row">
+                        <div class="assignment-symbol">↗</div>
+                        <div class="assignment-info"><strong>{{ assignment.title }}</strong><small>{{ assignment.subject }}{% if assignment.description %} · {{ assignment.description|truncatechars:50 }}{% endif %}</small></div>
+                        <div class="due-date {% if assignment.due_date == today %}due-today{% endif %}"><small>DUE</small><strong>{{ assignment.due_date|date:"d M" }}</strong></div>
+                        <form method="post" action="{% url 'manage_data' %}" class="inline-form">{% csrf_token %}<input type="hidden" name="action" value="toggle_assignment"><input type="hidden" name="item_id" value="{{ assignment.id }}"><button class="icon-button" title="Mark complete" aria-label="Mark {{ assignment.title }} complete">✓</button></form>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state"><span>✓</span><strong>You're all caught up</strong><p>No upcoming assignments. Add a deadline below when you get one.</p></div>
+                {% endif %}
+            </article>
+            <article class="panel quick-panel">
+                <div class="panel-heading"><div><p class="eyebrow">JUMP RIGHT IN</p><h2>Quick actions</h2></div><span class="sparkle">✦</span></div>
+                <div class="quick-actions">
+                    <a href="#planner" class="quick-action"><span class="quick-icon violet">✦</span><span><strong>Plan my study time</strong><small>Build a daily or weekly plan</small></span><b>→</b></a>
+                    <a href="#notes" class="quick-action"><span class="quick-icon mint">≡</span><span><strong>Make revision notes</strong><small>Turn material into key points</small></span><b>→</b></a>
+                    <a href="#quiz" class="quick-action"><span class="quick-icon butter">◇</span><span><strong>Practice with a quiz</strong><small>Check what you remember</small></span><b>→</b></a>
+                </div>
+            </article>
+        </section>
+
+        <section class="tools-section" id="assistant-tools">
+            <div class="section-heading"><div><p class="eyebrow">THINK IT THROUGH</p><h2>Your AI study toolkit</h2><p>Get a little help with your next academic step.</p></div><span class="ai-badge"><span>✦</span> AI-POWERED</span></div>
+            <div class="tools-grid">
+                <article class="tool-card chat-card" id="chat">
+                    <div class="tool-heading"><span class="tool-icon violet">✦</span><div><h3>Study chatbot</h3><p>Ask a study question or get unstuck</p></div></div>
+                    <div class="chat-welcome"><span class="bot-avatar">S</span><p>Hi there! I'm here to help you study. Ask me a question, or tell me what's on your mind.</p></div>
+                    <form class="assistant-form" data-action="chat"><label for="chat-message">Your question</label><div class="chat-input-row"><input id="chat-message" name="message" maxlength="2000" placeholder="e.g. How can I remember the stages of mitosis?" required><button class="send-button" type="submit" aria-label="Send question">↑</button></div></form>
+                    <div class="result-box" data-result="chat" aria-live="polite" hidden></div>
+                </article>
+
+                <article class="tool-card" id="planner">
+                    <div class="tool-heading"><span class="tool-icon mint">▤</span><div><h3>Study planner</h3><p>Make a realistic plan for your time</p></div></div>
+                    <form class="assistant-form stacked-form" data-action="planner">
+                        <label for="planner-subjects">Subjects <span>Separate with commas</span></label><input id="planner-subjects" name="subjects" placeholder="Biology, Statistics, History" required>
+                        <div class="form-pair"><div><label for="planner-hours">Available hours</label><input id="planner-hours" name="hours" type="number" min="0.5" max="12" step="0.5" value="3" required></div><div><label for="planner-mode">Plan type</label><select id="planner-mode" name="mode"><option value="daily">Today</option><option value="weekly">This week</option></select></div></div>
+                        <button class="form-button" type="submit">Create my plan <span>→</span></button>
+                    </form><div class="result-box" data-result="planner" aria-live="polite" hidden></div>
+                </article>
+
+                <article class="tool-card" id="notes">
+                    <div class="tool-heading"><span class="tool-icon blue">≡</span><div><h3>Notes generator</h3><p>Turn your material into revision notes</p></div></div>
+                    <form class="assistant-form stacked-form" data-action="notes">
+                        <label for="notes-subject">Subject</label><input id="notes-subject" name="subject" placeholder="e.g. Cell biology" required>
+                        <label for="notes-content">Study material <span>Paste at least 30 characters</span></label><textarea id="notes-content" name="content" rows="4" minlength="30" placeholder="Paste a paragraph or your class notes here..." required></textarea>
+                        <button class="form-button" type="submit">Generate notes <span>→</span></button>
+                    </form><div class="result-box" data-result="notes" aria-live="polite" hidden></div>
+                </article>
+
+                <article class="tool-card" id="quiz">
+                    <div class="tool-heading"><span class="tool-icon butter">◇</span><div><h3>Quiz generator</h3><p>Create multiple-choice practice questions</p></div></div>
+                    <form class="assistant-form stacked-form" data-action="quiz">
+                        <label for="quiz-subject">Subject</label><input id="quiz-subject" name="subject" placeholder="e.g. Cell biology" required>
+                        <label for="quiz-content">Study material <span>Use at least two sentences</span></label><textarea id="quiz-content" name="content" rows="3" minlength="30" placeholder="Paste facts or class notes to practise..." required></textarea>
+                        <label for="quiz-count">Number of questions</label><select id="quiz-count" name="count"><option>3</option><option>5</option><option>10</option></select>
+                        <button class="form-button" type="submit">Create a practice quiz <span>→</span></button>
+                    </form>
+                    <div class="result-box quiz-result" data-result="quiz" aria-live="polite" hidden></div>
+                    <div class="quiz-history">
+                        <p class="history-title">RECENT SCORES</p>
+                        {% for attempt in quiz_attempts %}
+                        <div class="history-row"><span>{{ attempt.subject }}</span><strong>{% if attempt.score is not None %}{{ attempt.score }} / {{ attempt.questions|length }}{% else %}Not submitted{% endif %}</strong></div>
+                        {% empty %}<p class="list-empty">Your quiz scores will appear here.</p>{% endfor %}
+                    </div>
+                </article>
+
+                <article class="tool-card career-card" id="career">
+                    <div class="tool-heading"><span class="tool-icon peach">↗</span><div><h3>Career guidance</h3><p>Explore skills and paths that fit you</p></div></div>
+                    <form class="assistant-form stacked-form" data-action="career">
+                        <label for="career-interests">What are you interested in?</label><textarea id="career-interests" name="interests" rows="3" placeholder="e.g. I enjoy solving puzzles and working with data" required></textarea>
+                        <button class="form-button" type="submit">Explore career paths <span>→</span></button>
+                    </form><div class="result-box" data-result="career" aria-live="polite" hidden></div>
+                </article>
+            </div>
+        </section>
+
+        <section class="management-grid">
+            <article class="panel" id="manage-assignments">
+                <div class="panel-heading"><div><p class="eyebrow">DEADLINES</p><h2>Assignment tracker</h2></div><span class="panel-count">{{ assignments|length }}</span></div>
+                <form method="post" action="{% url 'manage_data' %}" class="manage-form">
+                    {% csrf_token %}<input type="hidden" name="action" value="add_assignment">
+                    <div class="form-pair"><div><label for="assignment-title">Assignment</label><input id="assignment-title" name="title" maxlength="120" placeholder="Research essay" required></div><div><label for="assignment-subject">Subject</label><input id="assignment-subject" name="subject" maxlength="80" placeholder="Psychology" required></div></div>
+                    <div class="form-pair"><div><label for="assignment-date">Due date</label><input id="assignment-date" name="due_date" type="date" min="{{ today|date:'Y-m-d' }}" required></div><div><label for="assignment-description">Details <span>Optional</span></label><input id="assignment-description" name="description" placeholder="Chapter 4, 1500 words"></div></div>
+                    <button class="form-button" type="submit">Add assignment <span>+</span></button>
+                </form>
+                <div class="compact-list">
+                    {% for assignment in assignments %}
+                    <div class="assignment-item">
+                        <div class="compact-row {% if assignment.completed %}is-complete{% endif %}"><div><strong>{{ assignment.title }}</strong><small>{{ assignment.subject }} · {{ assignment.due_date|date:"d M Y" }}</small></div><div class="row-actions">
+                            <button class="tiny-button edit-button" type="button" aria-expanded="false" aria-controls="edit-assignment-{{ assignment.id }}">✎</button>
+                            <form method="post" action="{% url 'manage_data' %}">{% csrf_token %}<input type="hidden" name="action" value="toggle_assignment"><input type="hidden" name="item_id" value="{{ assignment.id }}"><button class="tiny-button" title="{% if assignment.completed %}Reopen{% else %}Mark complete{% endif %}">{% if assignment.completed %}↶{% else %}✓{% endif %}</button></form>
+                            <form method="post" action="{% url 'manage_data' %}" onsubmit="return confirm('Remove this assignment?')">{% csrf_token %}<input type="hidden" name="action" value="delete_assignment"><input type="hidden" name="item_id" value="{{ assignment.id }}"><button class="tiny-button remove-button" title="Delete">×</button></form>
+                        </div></div>
+                        <form id="edit-assignment-{{ assignment.id }}" method="post" action="{% url 'manage_data' %}" class="manage-form assignment-edit-form" hidden>
+                            {% csrf_token %}<input type="hidden" name="action" value="edit_assignment"><input type="hidden" name="item_id" value="{{ assignment.id }}">
+                            <div class="form-pair"><div><label for="edit-title-{{ assignment.id }}">Assignment</label><input id="edit-title-{{ assignment.id }}" name="title" maxlength="120" value="{{ assignment.title }}" required></div><div><label for="edit-subject-{{ assignment.id }}">Subject</label><input id="edit-subject-{{ assignment.id }}" name="subject" maxlength="80" value="{{ assignment.subject }}" required></div></div>
+                            <div class="form-pair"><div><label for="edit-date-{{ assignment.id }}">Due date</label><input id="edit-date-{{ assignment.id }}" name="due_date" type="date" value="{{ assignment.due_date|date:'Y-m-d' }}" required></div><div><label for="edit-description-{{ assignment.id }}">Details</label><input id="edit-description-{{ assignment.id }}" name="description" value="{{ assignment.description }}"></div></div>
+                            <button class="form-button" type="submit">Save changes <span>✓</span></button>
+                        </form>
+                    </div>
+                    {% empty %}<p class="list-empty">Your assignment list is empty.</p>{% endfor %}
+                </div>
+            </article>
+
+            <article class="panel" id="timetable">
+                <div class="panel-heading"><div><p class="eyebrow">YOUR WEEK</p><h2>Timetable manager</h2></div><span class="panel-count">{{ class_count }}</span></div>
+                <form method="post" action="{% url 'manage_data' %}" class="manage-form">
+                    {% csrf_token %}<input type="hidden" name="action" value="add_class">
+                    <div class="form-pair"><div><label for="class-subject">Class / subject</label><input id="class-subject" name="subject" maxlength="80" placeholder="Computer science" required></div><div><label for="class-day">Day</label><select id="class-day" name="day">{% for value, label in timetable_days %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div></div>
+                    <div class="form-pair"><div><label for="class-start">Starts</label><input id="class-start" name="start_time" type="time" required></div><div><label for="class-end">Ends</label><input id="class-end" name="end_time" type="time" required></div><div><label for="class-room">Room <span>Optional</span></label><input id="class-room" name="room" maxlength="40" placeholder="B-204"></div></div>
+                    <button class="form-button" type="submit">Add to timetable <span>+</span></button>
+                </form>
+                <div class="compact-list">
+                    {% for entry in timetable %}
+                    <div class="compact-row"><div class="timetable-time"><span>{{ entry.day|slice:":3" }}</span><strong>{{ entry.start_time|time:"H:i" }} – {{ entry.end_time|time:"H:i" }}</strong></div><div class="timetable-subject"><strong>{{ entry.subject }}</strong><small>{% if entry.room %}{{ entry.room }}{% else %}Room not set{% endif %}</small></div><form method="post" action="{% url 'manage_data' %}">{% csrf_token %}<input type="hidden" name="action" value="delete_class"><input type="hidden" name="item_id" value="{{ entry.id }}"><button class="tiny-button remove-button" title="Remove class">×</button></form></div>
+                    {% empty %}<p class="list-empty">Add your class schedule to see it here.</p>{% endfor %}
+                </div>
+            </article>
+
+            <article class="panel attendance-panel" id="attendance">
+                <div class="panel-heading"><div><p class="eyebrow">SHOWING UP</p><h2>Attendance tracker</h2></div><span class="panel-count">{{ attendance_records|length }}</span></div>
+                <p class="form-intro">Track sessions attended versus sessions held for each subject.</p>
+                <form method="post" action="{% url 'manage_data' %}" class="manage-form">
+                    {% csrf_token %}<input type="hidden" name="action" value="save_attendance">
+                    <div class="form-pair"><div><label for="attendance-subject">Subject</label><input id="attendance-subject" name="subject" maxlength="80" placeholder="Mathematics" required></div><div><label for="attended-classes">Attended</label><input id="attended-classes" name="attended_classes" type="number" min="0" placeholder="18" required></div><div><label for="total-classes">Total held</label><input id="total-classes" name="total_classes" type="number" min="0" placeholder="20" required></div></div>
+                    <button class="form-button" type="submit">Save attendance <span>→</span></button>
+                </form>
+                <div class="attendance-list">
+                    {% for record in attendance_records %}
+                    <div class="attendance-row"><div class="attendance-label"><strong>{{ record.subject }}</strong><small>{{ record.attended_classes }} of {{ record.total_classes }} classes</small></div><div class="progress-track"><span style="width: {{ record.percentage }}%"></span></div><strong class="attendance-percent">{{ record.percentage }}%</strong><form method="post" action="{% url 'manage_data' %}">{% csrf_token %}<input type="hidden" name="action" value="delete_attendance"><input type="hidden" name="item_id" value="{{ record.id }}"><button class="tiny-button remove-button" title="Remove attendance record">×</button></form></div>
+                    {% empty %}<p class="list-empty">Add a subject to start tracking attendance.</p>{% endfor %}
+                </div>
+            </article>
+        </section>
+        <footer class="footer"><span>StudyMate</span> · Your personal student assistant <span class="footer-right">Built for better study habits ✦</span></footer>
+    </main>
+</div>
+<script src="{% static 'assistant/app.js' %}" defer></script>
+</body>
+</html>
